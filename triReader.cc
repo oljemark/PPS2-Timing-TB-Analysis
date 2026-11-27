@@ -25,6 +25,7 @@ struct waves
 void triReader()
  {
   const bool vetoNoise=true;
+  const float simTrigger=8.; //mV
   auto reader = ROOT::RNTupleReader::Open("sampic_hits", "root_triple_20260815_120332_run68.root");
   auto viewArr = reader->GetView<std::array<float, 64>>("DataSample");
   // may be int32 in 2025 data? No, in earlier version of SAMPIClyser before 0.2.0
@@ -219,6 +220,7 @@ void triReader()
   for (std::uint64_t i = 0; (i < numEntries)&& (i<35000000); ++i)
    {
     bool noise=false;
+    bool trig=false;
     // viewArr(i) returns a const reference to the std::array<float, 64> at entry i
     const std::array<float, 64>& samples = viewArr(i);
     const uint8_t ch=viewCh(i);
@@ -273,6 +275,8 @@ void triReader()
       const float lesser = (pole<0 ? PAmplitude : -amplitude);
       hBipole[30]->Fill(1000.*lesser);
       pmt.amplitude=amplitude;
+      if (1000.*amplitude < -simTrigger)
+       trig=true;
       hAmpl32->Fill(amplitude);
       pmt.maxbin=jmin;
       float dc50=amplitude*thr;
@@ -301,7 +305,7 @@ void triReader()
       const int ps50=(pmt.finebinDC50 * 1000) / 6.4;
       const int64_t time50ps = picosec + ps50;
       pmt.timeAtDC50=time50ps;
-      if (!(vetoNoise&&noise))
+      if ((!(vetoNoise&&noise))&&trig)
        pmtWaves.push_back(pmt);
      }
     if (ch<30)
@@ -338,6 +342,8 @@ void triReader()
       hPolar->Fill(pole);
       const float lesser = (pole>0 ? -MAmplitude : amplitude);
       hBipole[ch]->Fill(1000.*lesser);
+      if (1000.*amplitude > simTrigger)
+       trig=true;
 
       for (int j=21;j<54;j++)
        {
@@ -479,7 +485,7 @@ void triReader()
       const int ps50=(wave.finebinDC50 * 1000) / 6.4;
       const int64_t time50ps = picosec + ps50;
       wave.timeAtDC50=time50ps;
-      if (!(vetoNoise&&noise))
+      if ((!(vetoNoise&&noise))&&trig)
        chWaves[ch].push_back(wave);
       if ((amplitude > 0) && (jmax > 20))
        {
@@ -503,7 +509,7 @@ void triReader()
    }
   for (const auto& [cha, entries] : noisyBase)
    std::cout<<"Channel "+std::to_string(cha)+", entries:"<<entries<<std::endl;
-  auto outFile=TFile::Open("triple-run068-lgad04-07-08-3GeV-40pct-RMSnoiseVetoed-v4.root","RECREATE");
+  auto outFile=TFile::Open("triple-run068-lgad04-07-08-3GeV-40pct-veto-simTrigger8mV-v5.root","RECREATE");
   hBase21->Write();
   hBase32->Write();
   hBaseRms32->Write();
