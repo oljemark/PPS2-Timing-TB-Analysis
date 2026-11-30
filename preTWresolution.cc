@@ -7,11 +7,11 @@
 
 int preTWresolution()
  {
-  auto rd=TFile::Open("triple-run068-lgad04-07-08-3GeV-40pct-RMSnoiseVetoed-v4.root","READ");
+  auto rd=TFile::Open("triple-run068-lgad04-07-08-3GeV-40pct-veto-simTrigger8mV-v5.root","READ");
   if (!rd->IsOpen())
    return 1;
-  auto mean=new TH1F("PMTtimeOffsetMean","Mean PMT time delay vs LGAD channel;Channel (number);Fitted mean (ps)",30,-0.5,29.5);
-  auto sig=new TH1F("PMTtimeOffsetResolution","PMT time delay vs LGAD channel, fitted resolution;Channel (number);Fitted sigma (ps)",30,-0.5,29.5);
+  auto mean=new TH1F("PMTtimeOffsetMean","Mean PMT time delay vs LGAD channel (Run 68, baseline >6sig veto, >8 mV cut);Channel (number);Fitted mean (ps)",30,-0.5,29.5);
+  auto sig=new TH1F("PMTtimeOffsetResolution","PMT time delay vs LGAD channel (Run 68, baseline >6sig veto, >8 mV cut), fitted resolution;Channel (number);Fitted sigma (ps)",30,-0.5,29.5);
   TCanvas c1;
   gStyle->SetOptFit(1);
   for (uint8_t ch=0; ch < 30; ch++)
@@ -24,17 +24,17 @@ int preTWresolution()
     mean->SetBinError(ch+1,resp->ParError(1));
     sig->SetBinContent(ch+1,resp->Parameter(2));
     sig->SetBinError(ch+1,resp->ParError(2));
-    std::string plname="plots/auto-run68-noiseVetoYES-PMT-delay-gausFit-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run68-noiseVetoYES-v3-highAmp-PMT-delay-gausFit-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run68-pmtDelay-meanFit-vs-ch-noiseVetoYES.png");
+  c1.Print("plots/auto-run68-pmtDelay-meanFit-vs-ch-noiseVetoYES-v3-highAmp.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run68-pmtDelay-resolution-sigmaFit-vs-ch-noiseVetoYES.png");
+  c1.Print("plots/auto-run68-pmtDelay-resolution-sigmaFit-vs-ch-noiseVetoYES-v3-highAmp.png");
 
   return 0;
  }
