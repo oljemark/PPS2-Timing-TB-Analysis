@@ -7,7 +7,7 @@
 
 int plotRmsFits()
  {
-  auto rd=TFile::Open("triple-run068-lgad04-07-08-3GeV-40pct-v1.root","READ");
+  auto rd=TFile::Open("triple-run069-lgad04-07-08-4GeV-40pct-NOveto-simTrigger0mV-v6.root","READ");
   if (!rd->IsOpen())
    return 1;
   auto mean=new TH1F("baselineRMSmean","Baseline RMS mean value;Channel (number);RMS fitted mean (mV)",30,-0.5,29.5);
@@ -31,21 +31,21 @@ int plotRmsFits()
     auto s6e=std::sqrt(s6s*s6s+s6m*s6m);
     sixsig->SetBinContent(ch+1,sig6);
     sixsig->SetBinError(ch+1,s6e);
-    std::string plname="plots/auto-run68-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run69-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run68-baseRMS-meanFit-vs-ch.png");
+  c1.Print("plots/auto-run69-baseRMS-meanFit-vs-ch.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run68-baseRMS-sigmaFit-vs-ch.png");
+  c1.Print("plots/auto-run69-baseRMS-sigmaFit-vs-ch.png");
 
   c1.Clear();
   sixsig->Draw();
-  c1.Print("plots/auto-run68-baseRMS-6sigmaCut-vs-ch.png");
-  c1.Print("plots/auto-run68-baseRMS-6sigmaCut-vs-ch.C");
+  c1.Print("plots/auto-run69-baseRMS-6sigmaCut-vs-ch.png");
+  c1.Print("plots/auto-run69-baseRMS-6sigmaCut-vs-ch.C");
   return 0;
  }
