@@ -24,7 +24,7 @@ struct waves
 
 void fourReader()
  {
-  const bool vetoNoise=false;
+  const bool vetoNoise=true;
   const float simTrigger=0.; //mV
   auto reader = ROOT::RNTupleReader::Open("sampic_hits", "root_triple_4GeV_20260815_181108_run69_now30Nov.root");
   auto viewArr = reader->GetView<std::array<float, 64>>("DataSample");
@@ -74,37 +74,37 @@ void fourReader()
   std::vector<waves> pmtWaves;
   std::map<uint8_t,int> noisyBase;
   std::map<uint8_t,float> noiseThr;
-  noiseThr[0]=1.89;
-  noiseThr[1]=1.95;
-  noiseThr[2]=1.93;
-  noiseThr[3]=1.91;
-  noiseThr[4]=1.96;
+  noiseThr[0]=1.91;
+  noiseThr[1]=1.96;
+  noiseThr[2]=1.92;
+  noiseThr[3]=1.94;
+  noiseThr[4]=1.94;
   noiseThr[5]=2.00;
-  noiseThr[6]=1.86;
-  noiseThr[7]=1.87;
-  noiseThr[8]=1.77;
-  noiseThr[9]=1.77;
-  noiseThr[10]=2.05;
-  noiseThr[11]=1.79;
-  noiseThr[12]=1.92;
-  noiseThr[13]=1.92;
-  noiseThr[14]=1.94;
+  noiseThr[6]=1.88;
+  noiseThr[7]=1.84;
+  noiseThr[8]=1.75;
+  noiseThr[9]=1.79;
+  noiseThr[10]=2.01;
+  noiseThr[11]=1.92;
+  noiseThr[12]=1.89;
+  noiseThr[13]=1.91;
+  noiseThr[14]=1.93;
   noiseThr[15]=1.92;
-  noiseThr[16]=1.87;
-  noiseThr[17]=1.71;
-  noiseThr[18]=1.83;
+  noiseThr[16]=1.88;
+  noiseThr[17]=1.68;
+  noiseThr[18]=1.85;
   noiseThr[19]=1.80;
-  noiseThr[20]=1.79;
-  noiseThr[21]=1.89;
-  noiseThr[22]=1.80;
-  noiseThr[23]=1.99;
-  noiseThr[24]=1.80;
-  noiseThr[25]=2.47;
-  noiseThr[26]=2.09;
-  noiseThr[27]=2.12;
-  noiseThr[28]=2.39;
-  noiseThr[29]=1.82;
-  noiseThr[32]=1.62; // fit the right shoulder
+  noiseThr[20]=1.80;
+  noiseThr[21]=1.92;
+  noiseThr[22]=1.81;
+  noiseThr[23]=1.97;
+  noiseThr[24]=1.77;
+  noiseThr[25]=2.50;
+  noiseThr[26]=2.10;
+  noiseThr[27]=2.21;
+  noiseThr[28]=2.43;
+  noiseThr[29]=1.81;
+  noiseThr[32]=2.76; // fit the right shoulder
 
   noisyBase[32]=0;
   for (uint8_t ch=0;ch<30;ch++)
@@ -518,7 +518,7 @@ void fourReader()
    }
   for (const auto& [cha, entries] : noisyBase)
    std::cout<<"Channel "+std::to_string(cha)+", entries:"<<entries<<std::endl;
-  auto outFile=TFile::Open("triple-run069-lgad04-07-08-4GeV-40pct-NOveto-simTrigger0mV-v6.root","RECREATE");
+  auto outFile=TFile::Open("triple-run069-lgad04-07-08-4GeV-40pct-yesveto-simTrigger0mV-v7.root","RECREATE");
   hBase21->Write();
   hBase32->Write();
   hBaseRms32->Write();
