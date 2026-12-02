@@ -6,6 +6,7 @@ data/*
 /dataSampleReader_cc*
 /lowMomReader_cc*
 /triReader_cc*
+/fourReader_cc*
 
 *.py[cod]
 __pycache__

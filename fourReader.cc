@@ -37,6 +37,7 @@ void fourReader()
   auto hBase32=new TH1F("histBaselinePMT","Recalculated baseline, entries 1-20 (channel 32=MCP-PMT)",2000,-1.,1.);
   auto hBaseRms32=new TH1F("histBaselineRmsPMT","Recalculated baseline rms, entries 1-20 (channel 32=MCP-PMT);Baseline rms (mV)",2000,1.,-1.);
   auto hAmpl32=new TH1F("histAmplitudePMT","Recalculated amplitude (negative), entries 21-53 (channel 32=MCP-PMT)",2000,-1.,1.);
+  auto hAmpl32veto=new TH1F("histAmplitudePMTpassVeto","Recalculated amplitude (negative, baseline not vetoed), entries 21-53 (channel 32=MCP-PMT);Amplitude (mV)",2000,-600.,400.);
   auto hDC50_32=new TH1F("histDC40SamplePMT","First sample to reach 40 percent of amplitude, entries 21-53 (channel 32=MCP-PMT);Sample number",64,-1.5,62.5);
 
   auto hNearC=new TH1F("histNearCh_coarse","Hits in channels 0-29, with firstSampleTime within 10 ns",1,0.,1.);
@@ -45,7 +46,7 @@ void fourReader()
   int64_t lastDC50[30]={0}; // latest picosec time (DC50 corrected) for channel 0-29
   std::vector<TH1F*> hBases,hBaseRms,hAmpls,hAmp2,hDC50s,hCombos,hComboPMT,hWalkComboPMT,hBipole,hPosPeaks;
   std::vector<TH1F*> hWavef8max,hWavef8min;
-  std::vector<TH1F*> hWavefLP,hWavef2P;
+  std::vector<TH1F*> hWavefLP,hWavef2P,hAmplsVeto;
   std::vector<TH1F*> hBigAmp,h2ndAmp,hTWComboPMT;
   std::vector<TH1D*> hRealTrkIndexDiffPMT;
   std::vector<TH2D*> hComboPMTsig;
@@ -55,6 +56,7 @@ void fourReader()
   hBases.reserve(30);
   hBaseRms.reserve(30);
   hAmpls.reserve(30);
+  hAmplsVeto.reserve(30);
   hPosPeaks.reserve(30);
   hBipole.reserve(31);
   hAmp2.reserve(30);
@@ -102,7 +104,7 @@ void fourReader()
   noiseThr[27]=2.12;
   noiseThr[28]=2.39;
   noiseThr[29]=1.82;
-  noiseThr[32]=3.07; // outliers above the right shoulder
+  noiseThr[32]=1.62; // fit the right shoulder
 
   noisyBase[32]=0;
   for (uint8_t ch=0;ch<30;ch++)
@@ -195,6 +197,9 @@ void fourReader()
     name=name+"varBinning";
     title="Recalculated amplitude (mV), entries 21-53, channel="+ std::to_string(ch)+";Amplitude (mV)";
     hAmp2.push_back(new TH1F(name.c_str(),title.c_str(),11,binEdges));
+    name="histAmplitude21to53PassVeto_ch"+ std::to_string(ch);
+    title="Recalculated amplitude, entries 21-53 (baseline not vetoed), channel="+ std::to_string(ch);
+    hAmplsVeto.push_back(new TH1F(name.c_str(),title.c_str(),2000,-600.,400.));
 
     name="histDC40sample_ch"+ std::to_string(ch);
     title="First sample reaching 40 percent of amplitude, entries 21-53, channel="+ std::to_string(ch)+";Sample number";
@@ -217,7 +222,7 @@ void fourReader()
   int secP=0;
 
   //event loop
-  for (std::uint64_t i = 0; (i < numEntries)&& (i<7200000); ++i)
+  for (std::uint64_t i = 0; (i < numEntries)&& (i<4800000); ++i)
    {
     bool noise=false;
     bool trig=false;
@@ -307,6 +312,8 @@ void fourReader()
       pmt.timeAtDC50=time50ps;
       if ((!(vetoNoise&&noise))&&trig)
        pmtWaves.push_back(pmt);
+      if (!(vetoNoise&&noise))
+       hAmpl32veto->Fill(1000.*amplitude);
      }
     if (ch<30)
      {
@@ -500,6 +507,8 @@ void fourReader()
        std::cout<<"time at 40 pct amplitude(ps):"<<time50ps<<"ps j50:"<<j50<<" ch:"<<std::to_string(ch)<<std::endl;
       hAmpls[ch]->Fill(amplitude);
       hAmp2[ch]->Fill(1000.*amplitude);
+      if (!(vetoNoise&&noise))
+        hAmplsVeto[ch]->Fill(1000.*amplitude);
      }
     if (!(i%10000))
      {
@@ -514,6 +523,7 @@ void fourReader()
   hBase32->Write();
   hBaseRms32->Write();
   hAmpl32->Write();
+  hAmpl32veto->Write();
   hDC50_32->Write();
   std::cout<<"MCP-PMT triggers:"<<pmtWaves.size()<<std::endl;
   for (uint16_t ch=0; ch<31;ch++)
@@ -534,6 +544,7 @@ void fourReader()
     hPosPeaks[ch]->Write();
     hBaseRms[ch]->Write();
     hAmpls[ch]->Write();
+    hAmplsVeto[ch]->Write();
     hAmp2[ch]->Write();
     hDC50s[ch]->Write();
     std::string name="data/coincidencePerChannel_run69_4GeV_"+std::to_string(ch)+".txt";
