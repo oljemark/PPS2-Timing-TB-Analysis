@@ -18,7 +18,7 @@ int preTWresolution()
   Float_t sigV[30]={0};
   Float_t sigE[30]={0};
   TCanvas c1;
-  gStyle->SetOptFit(1);
+  gStyle->SetOptFit(1111);
   for (uint8_t ch=0; ch < 30; ch++)
    {
     std::string hname="timeDiffPMT_ch32_"+std::to_string(ch)+";1";
@@ -33,17 +33,27 @@ int preTWresolution()
     entrieE[ch]=sqrt(1.+rms->GetEntries());
     sigV[ch]=resp->Parameter(2);
     sigE[ch]=resp->ParError(2);
-    std::string plname="plots/auto-run69-noiseVetoYES-v7--PMT-delay-gausFit-ch"+std::to_string(ch)+".png";
+    const auto pVal=resp->Prob();
+    std::string good="good";
+    if (pVal < 0.05)
+     good="bad";
+    std::string plname="plots/auto-run69-noiseVetoYES-v8b-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
+    c1.Print(plname.c_str());
+    c1.Clear();
+    auto up=resp->Parameter(1)+2.*resp->Parameter(2);
+    auto dwn=resp->Parameter(1)-2.*resp->Parameter(2);
+    auto narrow=rms->Fit("gaus","S","",dwn,up);
+    plname="plots/auto-run69-noiseVetoYES-v8b-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run69-pmtDelay-meanFit-vs-ch-noiseVetoYES-v7-.png");
+  c1.Print("plots/auto-run69-pmtDelay-meanFit-vs-ch-noiseVetoYES-v8b.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run69-pmtDelay-resolution-sigmaFit-vs-ch-noiseVetoYES-v7-.png");
+  c1.Print("plots/auto-run69-pmtDelay-resolution-sigmaFit-vs-ch-noiseVetoYES-v8b.png");
 
   c1.Clear();
   auto gr=new TGraphErrors(30,entrie,sigV,entrieE,sigE);
@@ -52,7 +62,7 @@ int preTWresolution()
   gr->SetMarkerSize(1.0);
   gr->SetLineWidth(2);
   gr->Draw("APE");
-  c1.Print("plots/auto-run69-pmtDelay-resolution-sigmaFit-vs-statistics-noiseVetoYES-v7-.png");
+  c1.Print("plots/auto-run69-pmtDelay-resolution-sigmaFit-vs-statistics-noiseVetoYES-v8b.png");
 
   return 0;
  }
