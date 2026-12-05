@@ -7,15 +7,16 @@
 
 int plotRmsFits()
  {
-  auto rd=TFile::Open("triple-run069-lgad04-07-08-4GeV-40pct-NOveto-simTrigger0mV-v6.root","READ");
+  auto rd=TFile::Open("run023-lgad03-3GeV-40pct-noveto-simTrigger0mV-v1.root","READ");
   if (!rd->IsOpen())
    return 1;
-  auto mean=new TH1F("baselineRMSmean","Baseline RMS mean value;Channel (number);RMS fitted mean (mV)",30,-0.5,29.5);
-  auto sig=new TH1F("baselineRMSsig","Baseline RMS fitted sigma;Channel (number);RMS fitted sigma (mV)",30,-0.5,29.5);
-  auto sixsig=new TH1F("baselineRMS6sig","Baseline RMS 6-sigma cut;Channel (number);RMS 6 sigma cut (mV)",30,-0.5,29.5);
+  const bool triple=false;
+  auto mean=new TH1F("baselineRMSmean","Baseline RMS mean value;Channel (number);RMS fitted mean (mV)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto sig=new TH1F("baselineRMSsig","Baseline RMS fitted sigma;Channel (number);RMS fitted sigma (mV)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto sixsig=new TH1F("baselineRMS6sig","Baseline RMS 6-sigma cut;Channel (number);RMS 6 sigma cut (mV)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
   TCanvas c1;
   gStyle->SetOptFit(1);
-  for (uint8_t ch=0; ch < 30; ch++)
+  for (uint8_t ch=0; ch < (triple ? 30 : 10); ch++)
    {
     std::string hname="histBaselineVar_ch"+std::to_string(ch)+";1";
     c1.Clear();
@@ -31,21 +32,21 @@ int plotRmsFits()
     auto s6e=std::sqrt(s6s*s6s+s6m*s6m);
     sixsig->SetBinContent(ch+1,sig6);
     sixsig->SetBinError(ch+1,s6e);
-    std::string plname="plots/auto-run69-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run23-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run69-baseRMS-meanFit-vs-ch.png");
+  c1.Print("plots/auto-run23-baseRMS-meanFit-vs-ch.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run69-baseRMS-sigmaFit-vs-ch.png");
+  c1.Print("plots/auto-run23-baseRMS-sigmaFit-vs-ch.png");
 
   c1.Clear();
   sixsig->Draw();
-  c1.Print("plots/auto-run69-baseRMS-6sigmaCut-vs-ch.png");
-  c1.Print("plots/auto-run69-baseRMS-6sigmaCut-vs-ch.C");
+  c1.Print("plots/auto-run23-baseRMS-6sigmaCut-vs-ch.png");
+  c1.Print("plots/auto-run23-baseRMS-6sigmaCut-vs-ch.C");
   return 0;
  }
