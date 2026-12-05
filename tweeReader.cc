@@ -24,7 +24,7 @@ struct waves
 
 void tweeReader()
  {
-  const bool vetoNoise=false;
+  const bool vetoNoise=true;
   const float simTrigger=0.; //mV
   auto reader = ROOT::RNTupleReader::Open("sampic_hits", "root_20260807_110313_run23.root");
   auto viewArr = reader->GetView<std::array<float, 64>>("DataSample");
@@ -84,7 +84,7 @@ void tweeReader()
   noiseThr[7]=1.75;
   noiseThr[8]=1.85;
   noiseThr[9]=1.81;
-  noiseThr[32]=1.62; // fit the right shoulder
+  noiseThr[32]=3.25; // fitted the right shoulder
 
   noisyBase[32]=0;
   for (uint8_t ch=0;ch<10;ch++)
@@ -105,7 +105,7 @@ void tweeReader()
      title="Second biggest peak, example waveform in channels 0-29;Sample number;Amplitude above baseline (mV)";
      hWavef2P.push_back(new TH1F(name.c_str(),title.c_str(),65,-0.5,64.5));
   }
-   for (uint8_t ch=0; ch<31;ch++)
+   for (uint8_t ch=0; ch<11;ch++)
     {
      std::string name="smallerPolarityAmplitude_"+std::to_string(ch);
      if (ch==10)
@@ -498,7 +498,7 @@ void tweeReader()
    }
   for (const auto& [cha, entries] : noisyBase)
    std::cout<<"Channel "+std::to_string(cha)+", entries:"<<entries<<std::endl;
-  auto outFile=TFile::Open("run023-lgad03-3GeV-40pct-noveto-simTrigger0mV-v2.root","RECREATE");
+  auto outFile=TFile::Open("run023-lgad03-3GeV-40pct-YESveto-simTrigger0mV-v3.root","RECREATE");
   hBase21->Write();
   hBase32->Write();
   hBaseRms32->Write();
@@ -506,7 +506,7 @@ void tweeReader()
   hAmpl32veto->Write();
   hDC50_32->Write();
   std::cout<<"MCP-PMT triggers:"<<pmtWaves.size()<<std::endl;
-  for (uint16_t ch=0; ch<31;ch++)
+  for (uint16_t ch=0; ch<11;ch++)
    hBipole[ch]->Write();
   for (uint16_t ch8=0; ch8<200;ch8++)
   {
