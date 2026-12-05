@@ -40,74 +40,54 @@ void tweeReader()
   auto hAmpl32veto=new TH1F("histAmplitudePMTpassVeto","Recalculated amplitude (negative, baseline not vetoed), entries 21-53 (channel 32=MCP-PMT);Amplitude (mV)",2000,-600.,400.);
   auto hDC50_32=new TH1F("histDC40SamplePMT","First sample to reach 40 percent of amplitude, entries 21-53 (channel 32=MCP-PMT);Sample number",64,-1.5,62.5);
 
-  auto hNearC=new TH1F("histNearCh_coarse","Hits in channels 0-29, with firstSampleTime within 10 ns",1,0.,1.);
-  auto hNearFine=new TH1F("histNearCh_fine","Hits in channels 0-29, with rising edge DC50Time within 5 ns",1,0.,1.);
-  auto hNearPMT=new TH1F("histNearPMT_fine","Hits in channels 0-29, with rising edge DC50Time within 1400 ps of PMT-MCP channel 32",1,0.,1.);
-  int64_t lastDC50[30]={0}; // latest picosec time (DC50 corrected) for channel 0-29
+  auto hNearC=new TH1F("histNearCh_coarse","Hits in channels 0-9, with firstSampleTime within 10 ns",1,0.,1.);
+  auto hNearFine=new TH1F("histNearCh_fine","Hits in channels 0-9, with rising edge DC50Time within 5 ns",1,0.,1.);
+  auto hNearPMT=new TH1F("histNearPMT_fine","Hits in channels 0-9, with rising edge DC50Time within 1400 ps of PMT-MCP channel 32",1,0.,1.);
+  int64_t lastDC50[10]={0}; // latest picosec time (DC50 corrected) for channel 0-9
   std::vector<TH1F*> hBases,hBaseRms,hAmpls,hAmp2,hDC50s,hCombos,hComboPMT,hWalkComboPMT,hBipole,hPosPeaks;
   std::vector<TH1F*> hWavef8max,hWavef8min;
   std::vector<TH1F*> hWavefLP,hWavef2P,hAmplsVeto;
   std::vector<TH1F*> hBigAmp,h2ndAmp,hTWComboPMT;
   std::vector<TH1D*> hRealTrkIndexDiffPMT;
   std::vector<TH2D*> hComboPMTsig;
-  hRealTrkIndexDiffPMT.reserve(30);
-  hBigAmp.reserve(30);
-  h2ndAmp.reserve(30);
-  hBases.reserve(30);
-  hBaseRms.reserve(30);
-  hAmpls.reserve(30);
-  hAmplsVeto.reserve(30);
-  hPosPeaks.reserve(30);
-  hBipole.reserve(31);
-  hAmp2.reserve(30);
-  hDC50s.reserve(30);
-  hComboPMT.reserve(30);
-  hComboPMTsig.reserve(30);
-  hTWComboPMT.reserve(30);
-  hWalkComboPMT.reserve(330);
-  hCombos.reserve(900);
+  hRealTrkIndexDiffPMT.reserve(10);
+  hBigAmp.reserve(10);
+  h2ndAmp.reserve(10);
+  hBases.reserve(10);
+  hBaseRms.reserve(10);
+  hAmpls.reserve(10);
+  hAmplsVeto.reserve(10);
+  hPosPeaks.reserve(10);
+  hBipole.reserve(11);
+  hAmp2.reserve(10);
+  hDC50s.reserve(10);
+  hComboPMT.reserve(10);
+  hComboPMTsig.reserve(10);
+  hTWComboPMT.reserve(10);
+  hWalkComboPMT.reserve(110);
+  hCombos.reserve(100);
   hWavef8max.reserve(200);
   hWavef8min.reserve(200);
   hWavefLP.reserve(200);
   hWavef2P.reserve(200);
-  std::vector<waves> chWaves[30];
+  std::vector<waves> chWaves[10];
   std::vector<waves> pmtWaves;
   std::map<uint8_t,int> noisyBase;
   std::map<uint8_t,float> noiseThr;
-  noiseThr[0]=1.91;
+  noiseThr[0]=1.71;
   noiseThr[1]=1.96;
-  noiseThr[2]=1.92;
-  noiseThr[3]=1.94;
-  noiseThr[4]=1.94;
+  noiseThr[2]=1.98;
+  noiseThr[3]=1.84;
+  noiseThr[4]=1.92;
   noiseThr[5]=2.00;
-  noiseThr[6]=1.88;
-  noiseThr[7]=1.84;
-  noiseThr[8]=1.75;
-  noiseThr[9]=1.79;
-  noiseThr[10]=2.01;
-  noiseThr[11]=1.92;
-  noiseThr[12]=1.89;
-  noiseThr[13]=1.91;
-  noiseThr[14]=1.93;
-  noiseThr[15]=1.92;
-  noiseThr[16]=1.88;
-  noiseThr[17]=1.68;
-  noiseThr[18]=1.85;
-  noiseThr[19]=1.80;
-  noiseThr[20]=1.80;
-  noiseThr[21]=1.92;
-  noiseThr[22]=1.81;
-  noiseThr[23]=1.97;
-  noiseThr[24]=1.77;
-  noiseThr[25]=2.50;
-  noiseThr[26]=2.10;
-  noiseThr[27]=2.21;
-  noiseThr[28]=2.43;
-  noiseThr[29]=1.81;
-  noiseThr[32]=2.76; // fit the right shoulder
+  noiseThr[6]=1.97;
+  noiseThr[7]=1.75;
+  noiseThr[8]=1.85;
+  noiseThr[9]=1.81;
+  noiseThr[32]=1.62; // fit the right shoulder
 
   noisyBase[32]=0;
-  for (uint8_t ch=0;ch<30;ch++)
+  for (uint8_t ch=0;ch<10;ch++)
    noisyBase[ch]=0;
   for (uint16_t ch=0; ch<200;ch++)
   {
@@ -128,15 +108,15 @@ void tweeReader()
    for (uint8_t ch=0; ch<31;ch++)
     {
      std::string name="smallerPolarityAmplitude_"+std::to_string(ch);
-     if (ch==30)
+     if (ch==10)
       name="smallerPolarityAmplitude_32";
      std::string title="Smaller of amplitude above or below baseline for LGAD ch"+ std::to_string(ch)+";Smaller amplitude (mV)";
-     if (ch==30)
+     if (ch==10)
       title="Smaller of amplitude above or below baseline for PMT ch 32;Smaller amplitude (mV)";
      hBipole.push_back(new TH1F(name.c_str(),title.c_str(),500,1.,-1.));
     }
 
-   for (uint8_t ch2=0; ch2<30;ch2++)
+   for (uint8_t ch2=0; ch2<10;ch2++)
     {
      const std::string amplis[11]={"2-5mV","5-10mV","10-15mV","15-20mV","20-25mV","25-30mV","30-35mV","35-45mV","45-60mV","60-80mV","80-150mV"};
      std::string name="timeDiffPMT_ch32_"+std::to_string(ch2);
@@ -163,7 +143,7 @@ void tweeReader()
      }
 
      }
-  for (uint8_t ch=0; ch<30;ch++)
+  for (uint8_t ch=0; ch<10;ch++)
    {
     const float binEdges[12]={2,5,10,15,20,25,30,35,45,60,80,150};
 
@@ -205,7 +185,7 @@ void tweeReader()
     title="First sample reaching 40 percent of amplitude, entries 21-53, channel="+ std::to_string(ch)+";Sample number";
     hDC50s.push_back(new TH1F(name.c_str(),title.c_str(),64,-1.5,62.5));
 
-    for (uint8_t ch2=0; ch2<30;ch2++)
+    for (uint8_t ch2=0; ch2<10;ch2++)
      {
       name="timeDiff2_ch"+ std::to_string(ch)+"_"+std::to_string(ch2);
       title="Time difference of first sample reaching 40 pct of amplitude (max 5ns),  channel="+ std::to_string(ch)
@@ -278,7 +258,7 @@ void tweeReader()
       const int pole=((PAmplitude > -amplitude) ? 32 : -32);
       hPolar->Fill(pole);
       const float lesser = (pole<0 ? PAmplitude : -amplitude);
-      hBipole[30]->Fill(1000.*lesser);
+      hBipole[10]->Fill(1000.*lesser);
       pmt.amplitude=amplitude;
       if (1000.*amplitude < -simTrigger)
        trig=true;
@@ -315,7 +295,7 @@ void tweeReader()
       if (!(vetoNoise&&noise))
        hAmpl32veto->Fill(1000.*amplitude);
      }
-    if (ch<30)
+    if (ch<10)
      {
       waves wave;
       wave.index=i;
@@ -518,7 +498,7 @@ void tweeReader()
    }
   for (const auto& [cha, entries] : noisyBase)
    std::cout<<"Channel "+std::to_string(cha)+", entries:"<<entries<<std::endl;
-  auto outFile=TFile::Open("run023-lgad03-3GeV-40pct-noveto-simTrigger0mV-v1.root","RECREATE");
+  auto outFile=TFile::Open("run023-lgad03-3GeV-40pct-noveto-simTrigger0mV-v2.root","RECREATE");
   hBase21->Write();
   hBase32->Write();
   hBaseRms32->Write();
@@ -535,7 +515,7 @@ void tweeReader()
    hWavefLP[ch8]->Write();
    hWavef2P[ch8]->Write();
   }
-  for (uint8_t ch=0; ch<30;ch++)
+  for (uint8_t ch=0; ch<10;ch++)
    {
     std::cout<<chWaves[ch].size()<<std::endl;
     hBases[ch]->Write();
@@ -547,7 +527,7 @@ void tweeReader()
     hAmplsVeto[ch]->Write();
     hAmp2[ch]->Write();
     hDC50s[ch]->Write();
-    std::string name="data/coincidencePerChannel_run69_4GeV_"+std::to_string(ch)+".txt";
+    std::string name="data/coincidencePerChannel_run23_3GeV_"+std::to_string(ch)+".txt";
     std::ofstream chou(name.c_str(),std::ofstream::trunc);
     bool opn=chou.is_open();
     for (const auto& pmt: pmtWaves)
@@ -630,7 +610,7 @@ void tweeReader()
     for (uint8_t amp=0; amp<11;amp++)
       hWalkComboPMT[ch*11+amp]->Write();
 
-    for (uint8_t ch2=0; ch2<30;ch2++)
+    for (uint8_t ch2=0; ch2<10;ch2++)
      {
       if (ch2==ch) continue;
       for (const auto& wave1: chWaves[ch])
@@ -641,11 +621,11 @@ void tweeReader()
            {
             std::string labl=std::to_string(ch)+","+std::to_string(ch2);
             hNearFine->Fill(labl.c_str(),1.);
-            hCombos[30*ch+ch2]->Fill(wave1.timeAtDC50 - wave2.timeAtDC50);
+            hCombos[10*ch+ch2]->Fill(wave1.timeAtDC50 - wave2.timeAtDC50);
            }
          }
        }
-      hCombos[30*ch+ch2]->Write();
+      hCombos[10*ch+ch2]->Write();
      }
    }
   hPolar->Write();
