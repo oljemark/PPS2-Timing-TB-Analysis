@@ -8,6 +8,7 @@ data/*
 /triReader_cc*
 /fourReader_cc*
 /tweeReader_cc*
+/flipReader_cc*
 
 *.py[cod]
 __pycache__
