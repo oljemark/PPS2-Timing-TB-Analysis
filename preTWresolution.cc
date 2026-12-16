@@ -26,35 +26,35 @@ int preTWresolution()
     c1.Clear();
     auto rms=rd->Get<TH1F>(hname.c_str());
     auto resp=rms->Fit("gaus","S");
-    mean->SetBinContent(ch+1,resp->Parameter(1));
-    mean->SetBinError(ch+1,resp->ParError(1));
-    sig->SetBinContent(ch+1,resp->Parameter(2));
-    sig->SetBinError(ch+1,resp->ParError(2));
     entrie[ch]=rms->GetEntries();
     entrieE[ch]=sqrt(1.+rms->GetEntries());
-    sigV[ch]=resp->Parameter(2);
-    sigE[ch]=resp->ParError(2);
     const auto pVal=resp->Prob();
     std::string good="good";
     if (pVal < 0.05)
      good="bad";
-    std::string plname="plots/auto-run61-noiseVetoNo-v4-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run61-noiseVetoNo-v5-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
     c1.Clear();
     auto up=resp->Parameter(1)+2.*resp->Parameter(2);
     auto dwn=resp->Parameter(1)-2.*resp->Parameter(2);
     auto narrow=rms->Fit("gaus","S","",dwn,up);
-    plname="plots/auto-run61-noiseVetoNo-v4-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
+    sigV[ch]=narrow->Parameter(2);
+    sigE[ch]=narrow->ParError(2);
+    mean->SetBinContent(ch+1,narrow->Parameter(1));
+    mean->SetBinError(ch+1,narrow->ParError(1));
+    sig->SetBinContent(ch+1,narrow->Parameter(2));
+    sig->SetBinError(ch+1,narrow->ParError(2));
+    plname="plots/auto-run61-noiseVetoNo-v5-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-meanFit-vs-ch-noiseVetoNo-v4.png");
+  c1.Print("plots/auto-run61-pmtDelay-meanFit-narrow-vs-ch-noiseVetoNo-v5.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-vs-ch-noiseVetoNo-v4.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-ch-noiseVetoNo-v5.png");
 
   c1.Clear();
   auto gr=new TGraphErrors(triple ? 30 : 10,entrie,sigV,entrieE,sigE);
@@ -63,7 +63,7 @@ int preTWresolution()
   gr->SetMarkerSize(1.0);
   gr->SetLineWidth(2);
   gr->Draw("APE");
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-vs-statistics-noiseVetoNo-v4.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-statistics-noiseVetoNo-v5.png");
 
   return 0;
  }
