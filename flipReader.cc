@@ -24,7 +24,7 @@ struct waves
 
 void flipReader()
  {
-  const bool vetoNoise=false;
+  const bool vetoNoise=true;
   const float simTrigger=0.; //mV
   auto reader = ROOT::RNTupleReader::Open("sampic_hits", "root_20260813_232948_run61.root");
   auto viewArr = reader->GetView<std::array<float, 64>>("DataSample");
@@ -74,17 +74,17 @@ void flipReader()
   std::vector<waves> pmtWaves;
   std::map<uint8_t,int> noisyBase;
   std::map<uint8_t,float> noiseThr;
-  noiseThr[0]=1.71;
-  noiseThr[1]=1.96;
-  noiseThr[2]=1.98;
-  noiseThr[3]=1.84;
-  noiseThr[4]=1.92;
-  noiseThr[5]=2.00;
-  noiseThr[6]=1.97;
-  noiseThr[7]=1.75;
-  noiseThr[8]=1.85;
-  noiseThr[9]=1.81;
-  noiseThr[32]=1.62; // fit the right shoulder
+  noiseThr[0]=1.98;
+  noiseThr[1]=2.00;
+  noiseThr[2]=2.02;
+  noiseThr[3]=1.89;
+  noiseThr[4]=2.00;
+  noiseThr[5]=2.02;
+  noiseThr[6]=1.94;
+  noiseThr[7]=1.86;
+  noiseThr[8]=1.80;
+  noiseThr[9]=1.82;
+  noiseThr[32]=3.35; // fitted the right shoulder
 
   noisyBase[32]=0;
   for (uint8_t ch=0;ch<10;ch++)
@@ -498,7 +498,7 @@ void flipReader()
    }
   for (const auto& [cha, entries] : noisyBase)
    std::cout<<"Channel "+std::to_string(cha)+", entries:"<<entries<<std::endl;
-  auto outFile=TFile::Open("run061-lgad04-flipped-3GeV-40pct-noveto-simTrigger0mV-v1.root","RECREATE");
+  auto outFile=TFile::Open("run061-lgad04-flipped-3GeV-40pct-yesveto-simTrigger0mV-v2.root","RECREATE");
   hBase21->Write();
   hBase32->Write();
   hBaseRms32->Write();
@@ -527,7 +527,7 @@ void flipReader()
     hAmplsVeto[ch]->Write();
     hAmp2[ch]->Write();
     hDC50s[ch]->Write();
-    std::string name="data/coincidencePerChannel_run61_flipped_3GeV_"+std::to_string(ch)+".txt";
+    std::string name="data/coincidencePerChannel_run61_flipped_3GeV_vetoOn"+std::to_string(ch)+".txt";
     std::ofstream chou(name.c_str(),std::ofstream::trunc);
     bool opn=chou.is_open();
     for (const auto& pmt: pmtWaves)
