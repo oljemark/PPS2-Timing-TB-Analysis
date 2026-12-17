@@ -7,7 +7,7 @@
 
 int plotRmsFits()
  {
-  auto rd=TFile::Open("run061-lgad04-flipped-3GeV-40pct-noveto-simTrigger0mV-v1.root","READ");
+  auto rd=TFile::Open("run062-lgad04-unflipped-3GeV-40pct-noveto-simTrigger0mV-v1.root","READ");
   if (!rd->IsOpen())
    return 1;
   const bool triple=false;
@@ -36,7 +36,7 @@ int plotRmsFits()
      auto s6e=std::sqrt(s6s*s6s+s6m*s6m);
      sixsig->SetBinContent(ch+1,sig6);
      sixsig->SetBinError(ch+1,s6e);
-     std::string plname="plots/auto-run61-v2-baseRMS-gausFit-ch"+std::to_string(ch)+"-rebin4.png";
+     std::string plname="plots/auto-run62-v1-baseRMS-gausFit-ch"+std::to_string(ch)+"-rebin4.png";
      c1.Print(plname.c_str());
     }
     else
@@ -52,22 +52,22 @@ int plotRmsFits()
      auto s6e=std::sqrt(s6s*s6s+s6m*s6m);
      sixsig->SetBinContent(ch+1,sig6);
      sixsig->SetBinError(ch+1,s6e);
-     std::string plname="plots/auto-run61-v2-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
+     std::string plname="plots/auto-run62-v1-baseRMS-gausFit-ch"+std::to_string(ch)+".png";
      c1.Print(plname.c_str());
     }
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run61-v2-baseRMS-meanFit-vs-ch.png");
+  c1.Print("plots/auto-run62-v1-baseRMS-meanFit-vs-ch.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run61-v2-baseRMS-sigmaFit-vs-ch.png");
+  c1.Print("plots/auto-run62-v1-baseRMS-sigmaFit-vs-ch.png");
 
   c1.Clear();
   sixsig->Draw();
-  c1.Print("plots/auto-run61-v2-baseRMS-6sigmaCut-vs-ch.png");
-  c1.Print("plots/auto-run61-v2-baseRMS-6sigmaCut-vs-ch.C");
+  c1.Print("plots/auto-run62-v1-baseRMS-6sigmaCut-vs-ch.png");
+  c1.Print("plots/auto-run62-v1-baseRMS-6sigmaCut-vs-ch.C");
   return 0;
  }
