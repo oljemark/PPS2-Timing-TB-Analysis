@@ -8,7 +8,7 @@
 
 int preTWresolution()
  {
-  auto rd=TFile::Open("run061-lgad04-flipped-3GeV-40pct-noveto-simTrigger0mV-v1.root","READ");
+  auto rd=TFile::Open("run061-lgad04-flipped-3GeV-40pct-yesveto-simTrigger0mV-v2.root","READ");
   const bool triple=false;
   if (!rd->IsOpen())
    return 1;
@@ -32,7 +32,7 @@ int preTWresolution()
     std::string good="good";
     if (pVal < 0.05)
      good="bad";
-    std::string plname="plots/auto-run61-noiseVetoNo-v5-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run61-noiseVetoYes-v6-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
     c1.Clear();
     auto up=resp->Parameter(1)+2.*resp->Parameter(2);
@@ -44,17 +44,17 @@ int preTWresolution()
     mean->SetBinError(ch+1,narrow->ParError(1));
     sig->SetBinContent(ch+1,narrow->Parameter(2));
     sig->SetBinError(ch+1,narrow->ParError(2));
-    plname="plots/auto-run61-noiseVetoNo-v5-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
+    plname="plots/auto-run61-noiseVetoYes-v6-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-meanFit-narrow-vs-ch-noiseVetoNo-v5.png");
+  c1.Print("plots/auto-run61-pmtDelay-meanFit-narrow-vs-ch-noiseVetoYes-v6.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-ch-noiseVetoNo-v5.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-ch-noiseVetoYes-v6.png");
 
   c1.Clear();
   auto gr=new TGraphErrors(triple ? 30 : 10,entrie,sigV,entrieE,sigE);
@@ -63,7 +63,7 @@ int preTWresolution()
   gr->SetMarkerSize(1.0);
   gr->SetLineWidth(2);
   gr->Draw("APE");
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-statistics-noiseVetoNo-v5.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-statistics-noiseVetoYes-v6.png");
 
   return 0;
  }
