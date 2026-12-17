@@ -12,8 +12,12 @@ int preTWresolution()
   const bool triple=false;
   if (!rd->IsOpen())
    return 1;
-  auto mean=new TH1F("PMTtimeOffsetMean","Mean PMT time delay vs LGAD channel (Run 61, baseline no veto);Channel (number);Fitted mean (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
-  auto sig=new TH1F("PMTtimeOffsetResolution","PMT time delay vs LGAD channel (Run 61, baseline no veto), fitted resolution;Channel (number);Fitted sigma (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto mean=new TH1F("PMTtimeOffsetMean","Mean PMT time delay vs LGAD channel (Run 61, baseline veto);Channel (number);Fitted mean (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto sig=new TH1F("PMTtimeOffsetResolution","PMT time delay vs LGAD channel (Run 61, baseline veto), fitted resolution;Channel (number);Fitted sigma (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto delay=new TH1F("ExtraDelay12","Mean PMT time delay difference between 2-Gaussian fit components for LGAD channel (Run 61, baseline veto);Channel (number);Right minus central component means (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto frac=new TH1F("Frac12","Fitted amplitude ratio for 2-Gaussian fit for LGAD channel (Run 61, baseline veto);Channel (number);Right as fraction of central one (%)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto sig1=new TH1F("PMTtimeOffsetResolution1","PMT time delay vs LGAD channel (Run 61, baseline veto), fitted resolution 1 (main);Channel (number);Fitted sigma 1 (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
+  auto sig2=new TH1F("PMTtimeOffsetResolution2","PMT time delay vs LGAD channel (Run 61, baseline veto), fitted resolution 2 (right);Channel (number);Fitted sigma 2 (ps)",(triple ? 30 : 10),-0.5,(triple ? 29.5 : 9.5));
   Float_t entrie[triple ? 30 : 10]={0};
   Float_t entrieE[triple ? 30 : 10]={0};
   Float_t sigV[triple ? 30 : 10]={0};
@@ -32,7 +36,7 @@ int preTWresolution()
     std::string good="good";
     if (pVal < 0.05)
      good="bad";
-    std::string plname="plots/auto-run61-noiseVetoYes-v7c.-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
+    std::string plname="plots/auto-run61-noiseVetoYes-v7d-PMT-delay-gausFit"+good+"-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
     c1.Clear();
     auto up=resp->Parameter(1)+2.*resp->Parameter(2);
@@ -44,7 +48,7 @@ int preTWresolution()
     mean->SetBinError(ch+1,narrow->ParError(1));
     sig->SetBinContent(ch+1,narrow->Parameter(2));
     sig->SetBinError(ch+1,narrow->ParError(2));
-    plname="plots/auto-run61-noiseVetoYes-v7c.-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
+    plname="plots/auto-run61-noiseVetoYes-v7d-PMT-delay-gausFitNarrow1sig-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
     c1.Clear();
     auto twog=new TF1("twog","gaus(0)+gaus(3)",0.,1400.);
@@ -58,17 +62,58 @@ int preTWresolution()
     twog->SetParLimits(2, 0.3*sigg, 1.1*sigg);
     twog->SetParLimits(5, (ch == 4 ? 0.5*sigg : 0.3*sigg), 1.1*sigg);
     auto both=rms->Fit("twog","S","",0.,1400.);
-    plname="plots/auto-run61-noiseVetoYes-v7c.-PMT-delay-2gausFit-ch"+std::to_string(ch)+".png";
+    const auto amp1=both->Parameter(0);
+    const auto amp1e=both->ParError(0);
+    const auto amp2=both->Parameter(3);
+    const auto amp2e=both->ParError(3);
+    const auto mean1=both->Parameter(1);
+    const auto mean1e=both->ParError(1);
+    const auto mean2=both->Parameter(4);
+    const auto mean2e=both->ParError(4);
+    const auto sigg1=both->Parameter(2);
+    const auto sigg1e=both->ParError(2);
+    const auto sigg2=both->Parameter(5);
+    const auto sigg2e=both->ParError(5);
+    const auto del=mean2-mean1;
+    const auto dele=sqrt(mean2e*mean2e+mean1e*mean1e);
+    const auto frc=amp2/amp1;
+    const auto relfrac=sqrt(amp1e*amp1e/(amp1*amp1)+amp2e*amp2e/(amp2*amp2));
+    const auto frce=relfrac*frc;
+    delay->SetBinContent(ch+1,del);
+    delay->SetBinError(ch+1,dele);
+    frac->SetBinContent(ch+1,100.*frc);
+    frac->SetBinError(ch+1,100.*frce);
+    sig1->SetBinContent(ch+1,sigg1);
+    sig1->SetBinError(ch+1,sigg1e);
+    sig2->SetBinContent(ch+1,sigg2);
+    sig2->SetBinError(ch+1,sigg2e);
+    plname="plots/auto-run61-noiseVetoYes-v7d-PMT-delay-2gausFit-ch"+std::to_string(ch)+".png";
     c1.Print(plname.c_str());
    }
   c1.Clear();
   gStyle->SetOptStat(0);
   mean->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-meanFit-narrow-vs-ch-noiseVetoYes-v7c.png");
+  c1.Print("plots/auto-run61-pmtDelay-meanFit-narrow-vs-ch-noiseVetoYes-v7d.png");
 
   c1.Clear();
   sig->Draw();
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-ch-noiseVetoYes-v7c.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-ch-noiseVetoYes-v7d.png");
+
+  c1.Clear();
+  delay->Draw();
+  c1.Print("plots/auto-run61-pmtDelay-2gauss-meanDelay-vs-ch-noiseVetoYes-v7d.png");
+
+  c1.Clear();
+  frac->Draw();
+  c1.Print("plots/auto-run61-pmtDelay-2gauss-rightShoulderFraction-vs-ch-noiseVetoYes-v7d.png");
+
+  c1.Clear();
+  sig1->Draw();
+  c1.Print("plots/auto-run61-pmtDelay-2gauss-peakSigma1-vs-ch-noiseVetoYes-v7d.png");
+
+  c1.Clear();
+  sig2->Draw();
+  c1.Print("plots/auto-run61-pmtDelay-2gauss-shoulderSigma2-vs-ch-noiseVetoYes-v7d.png");
 
   c1.Clear();
   auto gr=new TGraphErrors(triple ? 30 : 10,entrie,sigV,entrieE,sigE);
@@ -77,7 +122,7 @@ int preTWresolution()
   gr->SetMarkerSize(1.0);
   gr->SetLineWidth(2);
   gr->Draw("APE");
-  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-statistics-noiseVetoYes-v7c.png");
+  c1.Print("plots/auto-run61-pmtDelay-resolution-sigmaFit-narrow-vs-statistics-noiseVetoYes-v7d.png");
 
   return 0;
  }
